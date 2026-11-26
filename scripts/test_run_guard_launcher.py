@@ -182,6 +182,14 @@ class LauncherNoPythonTest(unittest.TestCase):
             self._assert_clean_passthrough(code, out, err)
 
 
+_WIN_LAUNCHER_SKIP = unittest.skipIf(
+    os.name == "nt",
+    "the launcher is a POSIX /bin/sh script; shims such as "
+    "`#!/bin/sh` cannot be executed on Windows",
+)
+
+
+@_WIN_LAUNCHER_SKIP
 class LauncherRealPythonForwardsTest(unittest.TestCase):
     """A real python is found -> launcher runs the guard and forwards its JSON decision."""
 
@@ -220,6 +228,7 @@ class LauncherRealPythonForwardsTest(unittest.TestCase):
             self.assertEqual(decision["hookSpecificOutput"].get("permissionDecision"), "deny")
 
 
+@_WIN_LAUNCHER_SKIP
 class LauncherStubSkipOrderingTest(unittest.TestCase):
     """First candidate is a stub, a later one is real -> skip the stub, use the real one."""
 
@@ -235,6 +244,7 @@ class LauncherStubSkipOrderingTest(unittest.TestCase):
                              "must skip the py stub and use the real python3")
 
 
+@_WIN_LAUNCHER_SKIP
 class LauncherPyDashThreeArgTest(unittest.TestCase):
     """`py -3` must be invoked as command `py` with arg `-3`, not an executable named `py -3`."""
 
@@ -261,6 +271,7 @@ class LauncherPyDashThreeArgTest(unittest.TestCase):
             self.assertTrue(first.startswith("-3"), f"py must be called with -3 first; got {first!r}")
 
 
+@_WIN_LAUNCHER_SKIP
 class LauncherSelfResolveTest(unittest.TestCase):
     """Launcher resolves the guard from its OWN path; works with CLAUDE_PLUGIN_ROOT unset
     and with a plugin path containing spaces (codex P1)."""
@@ -360,6 +371,7 @@ class LauncherGuardBrokeTest(unittest.TestCase):
             self.assertEqual(json.loads(out), PASS_THROUGH)
 
 
+@_WIN_LAUNCHER_SKIP
 class LauncherHangingCandidateTest(unittest.TestCase):
     """A candidate interpreter that hangs must be killed within a bound, then move on —
     the hot path must never hang (spec §3.3 watchdog)."""
@@ -447,6 +459,7 @@ class LauncherWatchdogRobustnessTest(unittest.TestCase):
                                  f"false timeout; got {out!r}")
 
 
+@_WIN_LAUNCHER_SKIP
 class LauncherInfraProtectionTest(unittest.TestCase):
     """A Bucket A subagent writing to hooks/run_guard.sh itself must be denied — confirms
     the hooks/*.sh infra glob covers the new launcher end-to-end through the launcher."""
